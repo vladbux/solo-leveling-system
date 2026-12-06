@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="THE SYSTEM" />
+  <title>THE SYSTEM — Solo Leveling Training HUD</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <div class="sys-emblem">!</div>
+      <div>
+        <div class="sys-title">THE SYSTEM</div>
+        <div class="sys-sub" id="headerSub">PLAYER HUD // OFFLINE READY</div>
+      </div>
+    </div>
+    <div class="top-bar-actions">
+      <button id="btnInstallTop" class="btn-chip btn-cyan hidden" type="button">+ INSTALL</button>
+      <button id="btnSoundToggle" class="btn-chip" type="button" title="Audio & Haptik">SFX: AN</button>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <!-- Dynamic tab content rendered by app.js -->
+  </main>
+
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button class="nav-btn active" data-tab="status" type="button">
+      <span class="nav-icon">◈</span>
+      <span>STATUS</span>
+    </button>
+    <button class="nav-btn" data-tab="quests" type="button">
+      <span class="nav-icon">⚔</span>
+      <span>QUESTS</span>
+    </button>
+    <button class="nav-btn" data-tab="skills" type="button">
+      <span class="nav-icon">❖</span>
+      <span>SKILLS</span>
+    </button>
+    <button class="nav-btn" data-tab="physio" type="button">
+      <span class="nav-icon">✚</span>
+      <span>PHYSIO</span>
+    </button>
+    <button class="nav-btn" data-tab="system" type="button">
+      <span class="nav-icon">⚙</span>
+      <span>SYSTEM</span>
+    </button>
+  </nav>
+
+  <!-- Modal Container -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel sys-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">[SYSTEM]</h3>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
