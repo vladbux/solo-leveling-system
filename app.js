@@ -1999,6 +1999,11 @@
   let currentTab = 'status';
   let questSubTab = 'knee';
   let historyFilter = 'all';
+  let historyView = 'list'; // 'list' | 'calendar'
+  const _initNow = new Date();
+  let calendarYear = _initNow.getFullYear();
+  let calendarMonth = _initNow.getMonth(); // 0..11
+  let selectedCalendarDate = todayISO();
   let deferredInstallPrompt = null;
 
   let kneeDraft = {
@@ -2486,26 +2491,32 @@
 
   function renderLogRow(w) {
     let badge = '<span class="badge">LOG</span>';
+    let catCls = '';
     let detail = '';
     if (w.hasKnee && w.knee) {
       badge = '<span class="badge green">KNIE</span>';
+      catCls = 'cat-knee';
       const done = (w.knee.exercises || []).reduce((acc, e) => acc + (e.sets || []).filter((s) => s.done).length, 0);
       const p24 = w.knee.pain24h === null || w.knee.pain24h === undefined ? 'offen' : `${w.knee.pain24h}/10`;
       detail = `${done} Sätze • Winkel ${w.knee.angle}° • Schmerz ${w.knee.painTraining}/10 (24h: ${p24})`;
     } else if (w.hasUpper && w.upper) {
       badge = '<span class="badge">GYM</span>';
+      catCls = 'cat-upper';
       const done = (w.upper.exercises || []).reduce((acc, e) => acc + (e.sets || []).filter((s) => s.done).length, 0);
       detail = `${(w.upper.exercises || []).length} Übungen • ${done} Sätze abgeschlossen`;
     } else if (w.hasHandstand && w.handstand) {
       badge = '<span class="badge amber">HANDSTAND</span>';
+      catCls = 'cat-handstand';
       const atts = w.handstand.attempts || [];
       detail = `${atts.length} Versuche • Top-3 Ø ${w.handstand.avgTop3 || 0}s • Handgelenk ${w.handstand.wristPain || 0}/10`;
     }
+    const noteLine = w.notes ? `<div class="log-sub" style="color:#dbeafe;margin-top:3px;">„${escapeHTML(w.notes)}“</div>` : '';
     return `
-      <div class="log-item">
+      <div class="log-item ${catCls}">
         <div>
           <div class="log-title">${escapeHTML(w.title)}</div>
           <div class="log-sub">${formatDateDE(w.date)} — ${escapeHTML(detail)}</div>
+          ${noteLine}
         </div>
         <div class="flex-gap">
           ${badge}
@@ -2919,23 +2930,181 @@
       <div class="chart-wrap">
         <svg class="chart-svg" viewBox="0 0 ${W} ${H}">
           ${[0, 2, 5, 8, 10].map((v) => `
-            <line x1="${padL}" y1="${yPain(v)}" x2="${W - padR}" y2="${yPain(v)}" stroke="rgba(0,229,255,0.12)" stroke-width="1" />
-            <text x="6" y="${yPain(v) + 4}" fill="#7f9bb5" font-size="10">${v}</text>
+            <line x1="${padL}" y1="${yPain(v)}" x2="${W - padR}" y2="${yPain(v)}" stroke="rgba(138,180,222,0.22)" stroke-width="1" />
+            <text x="6" y="${yPain(v) + 4}" fill="#b5cadf" font-size="10">${v}</text>
           `).join('')}
-          <polyline fill="none" stroke="#ffb300" stroke-width="1.8" stroke-dasharray="4 3" points="${anglePts}" />
-          <polyline fill="none" stroke="#00e5ff" stroke-width="2.4" points="${painTPts}" />
-          ${pain24Pts ? `<polyline fill="none" stroke="#00e676" stroke-width="2.4" points="${pain24Pts}" />` : ''}
+          <polyline fill="none" stroke="#ffbe2e" stroke-width="1.8" stroke-dasharray="4 3" points="${anglePts}" />
+          <polyline fill="none" stroke="#22e8ff" stroke-width="2.4" points="${painTPts}" />
+          ${pain24Pts ? `<polyline fill="none" stroke="#10f296" stroke-width="2.4" points="${pain24Pts}" />` : ''}
           ${logs.map((l, i) => `
-            <circle cx="${xAt(i)}" cy="${yPain(l.knee.painTraining || 0)}" r="3.5" fill="#00e5ff" />
-            ${l.knee.pain24h !== null && l.knee.pain24h !== undefined ? `<circle cx="${xAt(i)}" cy="${yPain(l.knee.pain24h)}" r="3.5" fill="#00e676" />` : ''}
-            <text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" fill="#7f9bb5" font-size="10">${l.date.slice(5)}</text>
+            <circle cx="${xAt(i)}" cy="${yPain(l.knee.painTraining || 0)}" r="3.5" fill="#22e8ff" />
+            ${l.knee.pain24h !== null && l.knee.pain24h !== undefined ? `<circle cx="${xAt(i)}" cy="${yPain(l.knee.pain24h)}" r="3.5" fill="#10f296" />` : ''}
+            <text x="${xAt(i)}" y="${H - 8}" text-anchor="middle" fill="#b5cadf" font-size="10">${l.date.slice(5)}</text>
           `).join('')}
         </svg>
       </div>
       <div class="flex-gap mt-8" style="font-size:12px;">
-        <span style="color:#00e5ff;">● Trainingsschmerz (0–10)</span>
-        <span style="color:#00e676;">● 24h-Schmerz (0–10)</span>
-        <span style="color:#ffb300;">--- Kniewinkel (Skala ×10°)</span>
+        <span style="color:#22e8ff;">● Trainingsschmerz (0–10)</span>
+        <span style="color:#10f296;">● 24h-Schmerz (0–10)</span>
+        <span style="color:#ffbe2e;">--- Kniewinkel (Skala ×10°)</span>
+      </div>
+    `;
+  }
+
+  function toISODate(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function renderHistoryCalendar() {
+    const monthNames = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+    ];
+    const today = todayISO();
+
+    // Index workouts & physio by date
+    const byDate = {};
+    state.workouts.forEach((w) => {
+      if (!byDate[w.date]) byDate[w.date] = { workouts: [], physio: [] };
+      byDate[w.date].workouts.push(w);
+    });
+    state.physioDates.forEach((p) => {
+      if (!byDate[p.date]) byDate[p.date] = { workouts: [], physio: [] };
+      byDate[p.date].physio.push(p);
+    });
+
+    // Monthly totals for currently displayed month
+    const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`;
+    let mKnee = 0, mUpper = 0, mHs = 0, mPhysio = 0;
+    state.workouts.forEach((w) => {
+      if (!w.date.startsWith(monthPrefix)) return;
+      if (w.hasKnee) mKnee++;
+      if (w.hasUpper) mUpper++;
+      if (w.hasHandstand) mHs++;
+    });
+    state.physioDates.forEach((p) => {
+      if (p.date.startsWith(monthPrefix)) mPhysio++;
+    });
+
+    // Build Monday-first 6-row or 5-row calendar grid
+    const firstDayOfMonth = new Date(calendarYear, calendarMonth, 1);
+    const startWeekday = (firstDayOfMonth.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+    const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const dayOffset = i - startWeekday + 1;
+      const cellDateObj = new Date(calendarYear, calendarMonth, dayOffset);
+      const cy = cellDateObj.getFullYear();
+      const cm = cellDateObj.getMonth();
+      const cd = cellDateObj.getDate();
+      const iso = toISODate(cy, cm, cd);
+      const isOutside = cm !== calendarMonth;
+      const entry = byDate[iso] || { workouts: [], physio: [] };
+
+      const hasKnee = entry.workouts.some((w) => w.hasKnee);
+      const hasUpper = entry.workouts.some((w) => w.hasUpper);
+      const hasHs = entry.workouts.some((w) => w.hasHandstand);
+      const hasPhysio = entry.physio.length > 0;
+      const hasAny = entry.workouts.length > 0 || hasPhysio;
+
+      const cls = [
+        'cal-cell',
+        isOutside ? 'outside' : '',
+        hasAny ? 'has-events' : '',
+        hasPhysio ? 'has-physio' : '',
+        iso === today ? 'today' : '',
+        iso === selectedCalendarDate ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+
+      const dots = [
+        hasKnee ? '<span class="cal-dot knee" title="Knie-Reha"></span>' : '',
+        hasUpper ? '<span class="cal-dot upper" title="Oberkörper Gym"></span>' : '',
+        hasHs ? '<span class="cal-dot handstand" title="Handstand"></span>' : '',
+        hasPhysio ? '<span class="cal-dot physio" title="Physio-Termin"></span>' : ''
+      ].join('');
+
+      cells.push(`
+        <button class="${cls}" data-cal-day="${iso}" type="button">
+          <span class="cal-day-num">${cd}</span>
+          <span class="cal-dots">${dots}</span>
+        </button>
+      `);
+    }
+
+    // Selected day details
+    const selEntry = byDate[selectedCalendarDate] || { workouts: [], physio: [] };
+
+    return `
+      <div class="cal-header">
+        <button id="btnCalPrev" class="icon-btn" title="Vorheriger Monat" type="button">◀</button>
+        <div class="cal-month-title">${monthNames[calendarMonth]} ${calendarYear}</div>
+        <button id="btnCalToday" class="btn-chip" type="button">HEUTE</button>
+        <button id="btnCalNext" class="icon-btn" title="Nächster Monat" type="button">▶</button>
+      </div>
+
+      <div class="cal-summary">
+        <div class="cal-sum-pill">
+          <div class="cal-sum-num" style="color:var(--green)">${mKnee}</div>
+          <div class="cal-sum-lbl">Knie</div>
+        </div>
+        <div class="cal-sum-pill">
+          <div class="cal-sum-num" style="color:var(--cyan)">${mUpper}</div>
+          <div class="cal-sum-lbl">Gym</div>
+        </div>
+        <div class="cal-sum-pill">
+          <div class="cal-sum-num" style="color:var(--amber)">${mHs}</div>
+          <div class="cal-sum-lbl">Handstand</div>
+        </div>
+        <div class="cal-sum-pill">
+          <div class="cal-sum-num" style="color:var(--violet)">${mPhysio}</div>
+          <div class="cal-sum-lbl">Physio</div>
+        </div>
+      </div>
+
+      <div class="cal-weekdays">
+        ${['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'].map((d) => `<div class="cal-weekday">${d}</div>`).join('')}
+      </div>
+
+      <div class="cal-grid">
+        ${cells.join('')}
+      </div>
+
+      <div class="cal-legend">
+        <span class="cal-legend-item"><span class="cal-dot knee"></span> Knie-Reha</span>
+        <span class="cal-legend-item"><span class="cal-dot upper"></span> Gym</span>
+        <span class="cal-legend-item"><span class="cal-dot handstand"></span> Handstand</span>
+        <span class="cal-legend-item"><span class="cal-dot physio"></span> Physio</span>
+      </div>
+
+      <div class="cal-detail-box">
+        <div class="section-label" style="margin-bottom:8px;">
+          <span>[TAGESDETAILS // ${formatDateDE(selectedCalendarDate)}]</span>
+          <span class="badge muted">${selEntry.workouts.length + selEntry.physio.length} EINTRÄGE</span>
+        </div>
+
+        ${selEntry.physio.map((p) => `
+          <div class="log-item cat-physio">
+            <div>
+              <div class="log-title">Physio-Termin</div>
+              <div class="log-sub">${escapeHTML(p.note)}</div>
+            </div>
+            <span class="badge violet">PHYSIO</span>
+          </div>
+        `).join('')}
+
+        ${selEntry.workouts.map(renderLogRow).join('')}
+
+        ${selEntry.workouts.length === 0 && selEntry.physio.length === 0 ? `
+          <div class="text-muted mb-8">Keine Einträge für diesen Tag hinterlegt.</div>
+        ` : ''}
+
+        <div class="flex-gap mt-8">
+          <button class="btn-chip" data-cal-log="knee" type="button">+ Knie an diesem Tag</button>
+          <button class="btn-chip" data-cal-log="upper" type="button">+ Gym</button>
+          <button class="btn-chip" data-cal-log="handstand" type="button">+ Handstand</button>
+        </div>
       </div>
     `;
   }
@@ -2968,9 +3137,9 @@
         ${sortedPhysio.map((p) => {
           const isPast = p.date < today;
           return `
-            <div class="log-item" style="${isPast ? 'opacity:0.55' : ''}">
+            <div class="log-item cat-physio" style="${isPast ? 'opacity:0.6' : ''}">
               <div>
-                <div class="log-title">${formatDateDE(p.date)} ${isPast ? '<span class="badge muted">ERLEDIGT</span>' : '<span class="badge green">GEPLANT</span>'}</div>
+                <div class="log-title">${formatDateDE(p.date)} ${isPast ? '<span class="badge muted">ERLEDIGT</span>' : '<span class="badge violet">GEPLANT</span>'}</div>
                 <div class="log-sub">${escapeHTML(p.note)}</div>
               </div>
               <button class="icon-btn danger" data-del-physio="${p.id}" type="button">✕</button>
@@ -2981,14 +3150,22 @@
 
       <section class="sys-card">
         <div class="section-label">
-          <span>[TRAININGS-HISTORIE (${filtered.length})]</span>
+          <span>[TRAININGS-HISTORIE (${state.workouts.length})]</span>
         </div>
-        <div class="flex-gap mb-8">
-          ${[['all','ALLE'], ['knee','KNIE'], ['upper','GYM'], ['handstand','HANDSTAND']].map(([k, lbl]) => `
-            <button class="btn-chip ${historyFilter === k ? 'btn-cyan' : ''}" data-hfilter="${k}" type="button">${lbl}</button>
-          `).join('')}
+
+        <div class="view-tabs" role="tablist">
+          <button class="view-tab ${historyView === 'list' ? 'active' : ''}" data-hview="list" type="button">☰ LISTE</button>
+          <button class="view-tab ${historyView === 'calendar' ? 'active' : ''}" data-hview="calendar" type="button">▦ KALENDER</button>
         </div>
-        ${filtered.map(renderLogRow).join('')}
+
+        ${historyView === 'list' ? `
+          <div class="flex-gap mb-8">
+            ${[['all','ALLE'], ['knee','KNIE'], ['upper','GYM'], ['handstand','HANDSTAND']].map(([k, lbl]) => `
+              <button class="btn-chip ${historyFilter === k ? 'btn-cyan' : ''}" data-hfilter="${k}" type="button">${lbl}</button>
+            `).join('')}
+          </div>
+          ${filtered.length ? filtered.map(renderLogRow).join('') : '<div class="text-muted">Keine Einträge für diesen Filter.</div>'}
+        ` : renderHistoryCalendar()}
       </section>
     `;
   }
@@ -3737,6 +3914,14 @@
         render();
       });
     });
+    root.querySelectorAll('[data-hview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        historyView = btn.dataset.hview;
+        sfxClick();
+        render();
+      });
+    });
+
     root.querySelectorAll('[data-hfilter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         historyFilter = btn.dataset.hfilter;
@@ -3744,6 +3929,60 @@
         render();
       });
     });
+
+    const btnCalPrev = root.querySelector('#btnCalPrev');
+    if (btnCalPrev) {
+      btnCalPrev.addEventListener('click', () => {
+        calendarMonth--;
+        if (calendarMonth < 0) {
+          calendarMonth = 11;
+          calendarYear--;
+        }
+        sfxClick();
+        render();
+      });
+      root.querySelector('#btnCalNext').addEventListener('click', () => {
+        calendarMonth++;
+        if (calendarMonth > 11) {
+          calendarMonth = 0;
+          calendarYear++;
+        }
+        sfxClick();
+        render();
+      });
+      root.querySelector('#btnCalToday').addEventListener('click', () => {
+        const now = new Date();
+        calendarYear = now.getFullYear();
+        calendarMonth = now.getMonth();
+        selectedCalendarDate = todayISO();
+        sfxClick();
+        render();
+      });
+      root.querySelectorAll('[data-cal-day]').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const iso = cell.dataset.calDay;
+          selectedCalendarDate = iso;
+          const [y, m] = iso.split('-').map(Number);
+          calendarYear = y;
+          calendarMonth = m - 1;
+          sfxClick();
+          render();
+        });
+      });
+      root.querySelectorAll('[data-cal-log]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetMode = btn.dataset.calLog;
+          if (targetMode === 'knee') kneeDraft.date = selectedCalendarDate;
+          else if (targetMode === 'upper') upperDraft.date = selectedCalendarDate;
+          else if (targetMode === 'handstand') hsDraft.date = selectedCalendarDate;
+          questSubTab = targetMode;
+          currentTab = 'quests';
+          sfxClick();
+          showToast(`[SYSTEM] Datum auf ${formatDateDE(selectedCalendarDate)} gesetzt.`);
+          render();
+        });
+      });
+    }
 
     // System tab bindings
     const btnInstallMain = root.querySelector('#btnInstallMain');
