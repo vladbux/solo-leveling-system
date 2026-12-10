@@ -1137,3 +1137,133 @@ input[type="range"] {
 .text-muted { color: var(--text-muted); font-size: 14px; font-weight: 600; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Plan Selector Bar (Multiple Workout Templates) */
+.plan-bar {
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 11px;
+  margin-bottom: 12px;
+}
+
+.plan-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.plan-bar-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.plan-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.plan-select {
+  flex: 1;
+  min-width: 170px;
+  background: var(--bg-surface);
+  border-color: var(--cyan);
+}
+
+.plan-actions {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+/* Warm-up Exercise Card Distinction */
+.ex-card.warmup {
+  border-left: 3.5px solid var(--amber);
+  background: linear-gradient(135deg, rgba(255, 190, 46, 0.1), var(--bg-surface) 58%);
+  border-color: rgba(255, 190, 46, 0.38);
+}
+
+.ex-card.warmup .ex-name {
+  color: #fff6dc;
+}
+
+.cat-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.btn-amber {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: #ffe08a;
+}
+
+.btn-amber:hover {
+  background: rgba(255, 190, 46, 0.28);
+}
+
+/* Edit Saved Workout Mode */
+.edit-banner {
+  background: linear-gradient(135deg, rgba(255, 190, 46, 0.2), rgba(13, 22, 40, 0.96));
+  border: 1.5px solid var(--amber);
+  border-radius: 7px;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+}
+
+.edit-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.edit-banner-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: #ffe08a;
+  text-transform: uppercase;
+}
+
+.edit-banner-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.edit-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.icon-btn.edit-btn {
+  border-color: rgba(34, 232, 255, 0.5);
+  color: var(--cyan);
+}
+
+.icon-btn.edit-btn:hover {
+  background: var(--cyan);
+  color: var(--text-on-accent);
+}
+
+.hs-dur-input {
+  width: 72px !important;
+  padding: 4px 6px !important;
+  font-size: 14px !important;
+  text-align: center;
+}

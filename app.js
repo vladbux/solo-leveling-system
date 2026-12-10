@@ -1752,6 +1752,19 @@
     { name: 'Hanging Knee / Leg Raises', metric: 'reps', useWeight: false, target: '3 × 10–12 Wdh.', badge: 'Core-Kompression für Handstand', defaultSets: 3, defaultReps: 10, defaultWeight: 0 }
   ];
 
+  const DEFAULT_WARMUP_CATALOG = [
+    { name: 'Ergometer (Lockeres Einfahren)', metric: 'min', useWeight: true, isWarmup: true, target: '1 × 10 Min. (locker, TF 80–90)', badge: 'Kniegelenk schmieren • Watt/Stufe optional', defaultSets: 1, defaultReps: 10, defaultWeight: 100 },
+    { name: 'Crosstrainer / Gehen (Warm-up)', metric: 'min', useWeight: false, isWarmup: true, target: '1 × 8–10 Min.', badge: 'Durchblutung • Gelenkschonend', defaultSets: 1, defaultReps: 8, defaultWeight: 0 },
+    { name: 'Schulter-Außenrotation am Kabelzug', metric: 'reps', useWeight: true, isWarmup: true, target: '2 × 15 Wdh./Seite', badge: 'Rotatorenmanschette • Ellenbogen am Körper', defaultSets: 2, defaultReps: 15, defaultWeight: 5 },
+    { name: 'Schulter-Innenrotation am Kabelzug', metric: 'reps', useWeight: true, isWarmup: true, target: '2 × 15 Wdh./Seite', badge: 'Rotatorenmanschette • Kontrolliert', defaultSets: 2, defaultReps: 15, defaultWeight: 5 },
+    { name: 'Kabelzug Face Pulls (Warm-up leicht)', metric: 'reps', useWeight: true, isWarmup: true, target: '2 × 15 Wdh.', badge: 'Schulterblätter aktivieren • Leicht', defaultSets: 2, defaultReps: 15, defaultWeight: 10 },
+    { name: 'Kabelzug Y-T-W Raises (Warm-up)', metric: 'reps', useWeight: true, isWarmup: true, target: '2 × 12 Wdh.', badge: 'Unterer Trapezius & Schulterdach', defaultSets: 2, defaultReps: 12, defaultWeight: 2.5 },
+    { name: 'Band Pull-Aparts (Warm-up)', metric: 'reps', useWeight: false, isWarmup: true, target: '2 × 20 Wdh.', badge: 'Schulter-Warmup & Haltung', defaultSets: 2, defaultReps: 20, defaultWeight: 0 },
+    { name: 'Shoulder Dislocations (Stab / Band)', metric: 'reps', useWeight: false, isWarmup: true, target: '2 × 12 Wdh.', badge: 'Brust- & Schultermobilität', defaultSets: 2, defaultReps: 12, defaultWeight: 0 },
+    { name: 'Scapula Pull-Ups / Aktives Hängen', metric: 'sec', useWeight: false, isWarmup: true, target: '2 × 30 Sek.', badge: 'Schulterdach öffnen • Griffkraft', defaultSets: 2, defaultReps: 30, defaultWeight: 0 },
+    { name: 'Hüft- & Sprunggelenk-Mobilisation', metric: 'min', useWeight: false, isWarmup: true, target: '1 × 5 Min.', badge: 'Knie-Reha Vorbereitung', defaultSets: 1, defaultReps: 5, defaultWeight: 0 }
+  ];
+
   // =========================================================
   // 3. 4x3 HANDSTAND SKILL TREE & DYNAMIC STRENGTH MILESTONES
   // =========================================================
@@ -1891,62 +1904,128 @@
   ];
 
   // =========================================================
-  // 4. STATE MANAGEMENT & TEMPLATES
+  // 4. STATE MANAGEMENT & MULTI-TEMPLATES
   // =========================================================
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function buildInitialKneeTemplate() {
-    return DEFAULT_KNEE_CATALOG.slice(0, 4).map(catalogToExercise);
+  function findCatalogItem(name) {
+    return (
+      DEFAULT_WARMUP_CATALOG.find((c) => c.name === name) ||
+      DEFAULT_KNEE_CATALOG.find((c) => c.name === name) ||
+      DEFAULT_UPPER_CATALOG.find((c) => c.name === name)
+    );
   }
 
-  function buildInitialUpperTemplate() {
-    const names = [
-      'Klimmzüge (Parallel-/Obergriff)',
-      'Brustgestütztes Rudern',
-      'Kontrollierte Dips (max. 90°)',
-      'KH Bankdrücken',
-      'Face Pulls mit Außenrotation',
-      'Einarmiges Kabelzug-Seitheben Scaption',
-      'Kabelzug-Curls',
-      'Overhead Trizeps Extensions'
+  function buildExercisesFromNames(names) {
+    return names.map(findCatalogItem).filter(Boolean).map(catalogToExercise);
+  }
+
+  function buildInitialKneeTemplates() {
+    return [
+      {
+        id: 'knee-1',
+        name: 'Knie-Reha 1 (Zuhause)',
+        exercises: buildExercisesFromNames([
+          'Hüft- & Sprunggelenk-Mobilisation',
+          'Wall Sit (45–60° Winkel)',
+          'Einbeinige Glute Bridges',
+          'Wadenheben stehend',
+          'Side-Lying Hip Abductions'
+        ])
+      },
+      {
+        id: 'knee-2',
+        name: 'Knie-Reha 2 (Gym / HSR)',
+        exercises: buildExercisesFromNames([
+          'Ergometer (Lockeres Einfahren)',
+          'Beinstrecker Isometrisch (60°)',
+          'Beinpresse HSR (3s-0-3s)',
+          'Beinbeuger liegend / sitzend',
+          'Soleus Wadenheben sitzend'
+        ])
+      }
     ];
-    return names
-      .map((n) => DEFAULT_UPPER_CATALOG.find((c) => c.name === n))
-      .filter(Boolean)
-      .map(catalogToExercise);
+  }
+
+  function buildInitialUpperTemplates() {
+    return [
+      {
+        id: 'upper-1',
+        name: 'Oberkörper 1 (Pull / Push)',
+        exercises: buildExercisesFromNames([
+          'Schulter-Außenrotation am Kabelzug',
+          'Klimmzüge (Parallel-/Obergriff)',
+          'Brustgestütztes Rudern',
+          'Kontrollierte Dips (max. 90°)',
+          'KH Bankdrücken',
+          'Face Pulls mit Außenrotation',
+          'Einarmiges Kabelzug-Seitheben Scaption',
+          'Kabelzug-Curls',
+          'Overhead Trizeps Extensions'
+        ])
+      },
+      {
+        id: 'upper-2',
+        name: 'Oberkörper 2 (Kabel / Volumen)',
+        exercises: buildExercisesFromNames([
+          'Schulter-Außenrotation am Kabelzug',
+          'Kabelzug Face Pulls (Warm-up leicht)',
+          'Latzug enger Parallelgriff / Pull-ups',
+          'Kabelrudern sitzend (eng)',
+          'Kabelzug-Brustdrücken / KH-Schrägbank max. 30°',
+          'KH-Seitheben Scaption 30°',
+          'KH Hammer Curls',
+          'Trizeps kabelzug pushdown'
+        ])
+      }
+    ];
   }
 
   function catalogToExercise(item) {
-    const count = item.defaultSets || 3;
+    const metric = item.metric || 'reps';
+    const isWarmup = !!item.isWarmup;
+    const count = item.defaultSets || (metric === 'min' ? 1 : 3);
     const sets = [];
     for (let i = 0; i < count; i++) {
       sets.push({
         done: false,
         weight: item.useWeight ? (item.defaultWeight || 0) : 0,
-        reps: item.defaultReps || 10,
-        rir: item.metric === 'sec' ? '' : 2
+        reps: item.defaultReps || (metric === 'min' ? 10 : metric === 'sec' ? 45 : 10),
+        rir: (metric === 'reps' && !isWarmup) ? 2 : ''
       });
     }
     return {
       name: item.name,
-      metric: item.metric || 'reps',
+      metric,
       useWeight: !!item.useWeight,
-      target: item.target || '3 × 10 Wdh.',
+      isWarmup,
+      target: item.target || (metric === 'min' ? '1 × 10 Min.' : metric === 'sec' ? '3 × 45 Sek.' : '3 × 10 Wdh.'),
       badge: item.badge || '',
       sets
     };
   }
 
+  function getActiveTemplate(mode) {
+    const list = mode === 'knee' ? state.kneeTemplates : state.upperTemplates;
+    const activeId = mode === 'knee' ? state.activeKneeTemplateId : state.activeUpperTemplateId;
+    return list.find((t) => t.id === activeId) || list[0];
+  }
+
   function createDefaultState() {
+    const kneeTemplates = buildInitialKneeTemplates();
+    const upperTemplates = buildInitialUpperTemplates();
     return {
       workouts: deepClone(SEED_WORKOUTS),
       physioDates: deepClone(SEED_PHYSIO_DATES),
-      kneeTemplate: buildInitialKneeTemplate(),
-      upperTemplate: buildInitialUpperTemplate(),
+      kneeTemplates,
+      upperTemplates,
+      activeKneeTemplateId: kneeTemplates[0].id,
+      activeUpperTemplateId: upperTemplates[0].id,
       kneeCatalog: deepClone(DEFAULT_KNEE_CATALOG),
       upperCatalog: deepClone(DEFAULT_UPPER_CATALOG),
+      warmupCatalog: deepClone(DEFAULT_WARMUP_CATALOG),
       handstandNodes: {
         '1.1': 'active',
         '1.2': 'active'
@@ -1962,13 +2041,45 @@
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
+
+      // Seamless migration from v1/v2 single template -> v3 multi templates
+      let kneeTemplates = Array.isArray(parsed.kneeTemplates) && parsed.kneeTemplates.length
+        ? parsed.kneeTemplates
+        : def.kneeTemplates;
+      if (!parsed.kneeTemplates && Array.isArray(parsed.kneeTemplate) && parsed.kneeTemplate.length) {
+        kneeTemplates = [
+          { id: 'knee-1', name: 'Knie-Reha 1', exercises: parsed.kneeTemplate },
+          def.kneeTemplates[1]
+        ];
+      }
+
+      let upperTemplates = Array.isArray(parsed.upperTemplates) && parsed.upperTemplates.length
+        ? parsed.upperTemplates
+        : def.upperTemplates;
+      if (!parsed.upperTemplates && Array.isArray(parsed.upperTemplate) && parsed.upperTemplate.length) {
+        upperTemplates = [
+          { id: 'upper-1', name: 'Oberkörper 1', exercises: parsed.upperTemplate },
+          def.upperTemplates[1]
+        ];
+      }
+
+      const activeKneeTemplateId = kneeTemplates.some((t) => t.id === parsed.activeKneeTemplateId)
+        ? parsed.activeKneeTemplateId
+        : kneeTemplates[0].id;
+      const activeUpperTemplateId = upperTemplates.some((t) => t.id === parsed.activeUpperTemplateId)
+        ? parsed.activeUpperTemplateId
+        : upperTemplates[0].id;
+
       return {
         ...def,
         ...parsed,
+        kneeTemplates,
+        upperTemplates,
+        activeKneeTemplateId,
+        activeUpperTemplateId,
         kneeCatalog: parsed.kneeCatalog?.length ? parsed.kneeCatalog : def.kneeCatalog,
         upperCatalog: parsed.upperCatalog?.length ? parsed.upperCatalog : def.upperCatalog,
-        kneeTemplate: parsed.kneeTemplate?.length ? parsed.kneeTemplate : def.kneeTemplate,
-        upperTemplate: parsed.upperTemplate?.length ? parsed.upperTemplate : def.upperTemplate
+        warmupCatalog: parsed.warmupCatalog?.length ? parsed.warmupCatalog : def.warmupCatalog
       };
     } catch (e) {
       return createDefaultState();
@@ -1997,6 +2108,7 @@
   }
 
   let currentTab = 'status';
+  let editReturnTab = 'status';
   let questSubTab = 'knee';
   let historyFilter = 'all';
   let historyView = 'list'; // 'list' | 'calendar'
@@ -2006,30 +2118,46 @@
   let selectedCalendarDate = todayISO();
   let deferredInstallPrompt = null;
 
-  let kneeDraft = {
-    date: todayISO(),
-    angle: 55,
-    painTraining: 1,
-    pain24h: null,
-    notes: '',
-    exercises: deepClone(state.kneeTemplate)
-  };
+  function createFreshKneeDraft(dateStr = todayISO()) {
+    return {
+      editingWorkoutId: null,
+      editingTitle: '',
+      date: dateStr,
+      angle: 55,
+      painTraining: 1,
+      pain24h: null,
+      notes: '',
+      exercises: deepClone(getActiveTemplate('knee').exercises)
+    };
+  }
 
-  let upperDraft = {
-    date: todayISO(),
-    notes: '',
-    exercises: deepClone(state.upperTemplate)
-  };
+  function createFreshUpperDraft(dateStr = todayISO()) {
+    return {
+      editingWorkoutId: null,
+      editingTitle: '',
+      date: dateStr,
+      notes: '',
+      exercises: deepClone(getActiveTemplate('upper').exercises)
+    };
+  }
 
-  let hsDraft = {
-    date: todayISO(),
-    nodeId: state.activeHandstandNodeId || '1.2',
-    checklist: [false, false, false],
-    wristPain: 2,
-    shoulderPain: 2,
-    notes: '',
-    attempts: []
-  };
+  function createFreshHsDraft(dateStr = todayISO()) {
+    return {
+      editingWorkoutId: null,
+      editingTitle: '',
+      date: dateStr,
+      nodeId: state.activeHandstandNodeId || '1.2',
+      checklist: [false, false, false],
+      wristPain: 2,
+      shoulderPain: 2,
+      notes: '',
+      attempts: []
+    };
+  }
+
+  let kneeDraft = createFreshKneeDraft();
+  let upperDraft = createFreshUpperDraft();
+  let hsDraft = createFreshHsDraft();
 
   // Countdown timer (Wall-Sit / Rest)
   let countdown = {
@@ -2272,7 +2400,11 @@
       );
       if (found && found.sets && found.sets.some((s) => s.done)) {
         const done = found.sets.filter((s) => s.done);
-        const summary = done.map((s) => `${s.weight}×${s.reps}`).join(' | ');
+        const summary = done.map((s) => {
+          if (found.metric === 'min') return s.weight ? `${s.reps} Min. (${s.weight})` : `${s.reps} Min.`;
+          if (found.metric === 'sec') return s.weight ? `${s.weight}kg × ${s.reps}s` : `${s.reps} Sek.`;
+          return found.useWeight ? `${s.weight}×${s.reps}` : `${s.reps} Wdh.`;
+        }).join(' | ');
         return { date: w.date, summary };
       }
     }
@@ -2520,6 +2652,7 @@
         </div>
         <div class="flex-gap">
           ${badge}
+          <button class="icon-btn edit-btn" data-edit-workout="${w.id}" title="Eintrag bearbeiten" type="button">✎</button>
           <button class="icon-btn danger" data-del-workout="${w.id}" title="Löschen" type="button">✕</button>
         </div>
       </div>
@@ -2547,6 +2680,10 @@
     return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
+  function formatPresetLabel(sec) {
+    return sec >= 120 && sec % 60 === 0 ? `${sec / 60} Min` : `${sec}s`;
+  }
+
   function renderCountdownBox(presets, title) {
     return `
       <div class="timer-box">
@@ -2555,7 +2692,7 @@
           <div id="countdownDisplay" class="timer-readout">${formatMMSS(countdown.remaining)}</div>
         </div>
         <div class="timer-presets">
-          ${presets.map((p) => `<button class="btn-chip" data-timer-set="${p}" type="button">${p}s</button>`).join('')}
+          ${presets.map((p) => `<button class="btn-chip" data-timer-set="${p}" type="button">${formatPresetLabel(p)}</button>`).join('')}
           <button id="btnTimerToggle" class="btn btn-sm ${countdown.running ? 'btn-danger' : 'btn-primary'}" type="button">${countdown.running ? 'STOPP' : 'START'}</button>
           <button id="btnTimerReset" class="btn btn-sm btn-muted" type="button">↺</button>
         </div>
@@ -2563,14 +2700,61 @@
     `;
   }
 
-  function renderKneeQuest() {
-    const angleWarn = kneeDraft.angle > 60 ? '<span class="badge amber">⚠ >60°</span>' : '<span class="badge green">OK</span>';
+  function renderPlanBar(mode) {
+    const list = mode === 'knee' ? state.kneeTemplates : state.upperTemplates;
+    const active = getActiveTemplate(mode);
     return `
-      <section class="sys-card">
-        <div class="section-label">
-          <span>[REHA-PROTOKOLL // KNIE RECHTS]</span>
-          <span class="badge green">VORLAGE AUTO-GESPEICHERT</span>
+      <div class="plan-bar">
+        <div class="plan-bar-top">
+          <span class="plan-bar-label">TRAININGSPLAN-VORLAGE (${list.length})</span>
+          <span class="badge green">AUTO-SAVE AKTIV</span>
         </div>
+        <div class="plan-bar-row">
+          <select class="plan-select" data-plan-select="${mode}">
+            ${list.map((t) => `<option value="${escapeHTML(t.id)}" ${t.id === active.id ? 'selected' : ''}>${escapeHTML(t.name)}</option>`).join('')}
+          </select>
+          <div class="plan-actions">
+            <button class="btn-chip btn-cyan" data-plan-new="${mode}" title="Neuen Plan anlegen" type="button">+ NEU</button>
+            <button class="icon-btn" data-plan-rename="${mode}" title="Plan umbenennen" type="button">✎</button>
+            <button class="icon-btn" data-plan-dup="${mode}" title="Plan duplizieren" type="button">❐</button>
+            <button class="icon-btn danger" data-plan-del="${mode}" ${list.length <= 1 ? 'disabled' : ''} title="Plan löschen" type="button">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEditBanner(mode, dateStr) {
+    return `
+      <div class="edit-banner">
+        <div class="edit-banner-top">
+          <span class="edit-banner-title">✎ BEARBEITUNGSMODUS // EINTRAG VOM ${formatDateDE(dateStr)}</span>
+          <button class="btn-chip" data-cancel-edit="${mode}" type="button">ABBRECHEN</button>
+        </div>
+        <div class="edit-banner-sub">Übungen, Sätze oder Werte frei anpassen, hinzufügen oder löschen. Deine Trainingsplan-Vorlagen bleiben unverändert.</div>
+      </div>
+    `;
+  }
+
+  function renderKneeQuest() {
+    const isEditing = !!kneeDraft.editingWorkoutId;
+    const angleWarn = kneeDraft.angle > 60 ? '<span class="badge amber">⚠ >60°</span>' : '<span class="badge green">OK</span>';
+    const activePlan = getActiveTemplate('knee');
+    return `
+      <section class="sys-card ${isEditing ? 'amber' : ''}">
+        <div class="section-label ${isEditing ? 'amber' : ''}">
+          <span>[REHA-PROTOKOLL // KNIE RECHTS]</span>
+          <span class="badge ${isEditing ? 'amber' : 'green'}">${isEditing ? 'BEARBEITEN' : escapeHTML(activePlan.name)}</span>
+        </div>
+
+        ${isEditing ? renderEditBanner('knee', kneeDraft.date) : renderPlanBar('knee')}
+
+        ${isEditing ? `
+          <div class="field mb-8">
+            <label><span>Titel des Eintrags</span></label>
+            <input id="kneeEditTitle" type="text" value="${escapeHTML(kneeDraft.editingTitle)}" placeholder="Knie-Reha" />
+          </div>
+        ` : ''}
 
         <div class="field-row">
           <div class="field">
@@ -2600,14 +2784,17 @@
           </div>
         </div>
 
-        ${renderCountdownBox([30, 45, 60, 90], 'Wall-Sit / Satz-Timer')}
+        ${!isEditing ? renderCountdownBox([45, 60, 90, 300, 600], 'Wall-Sit / Ergometer Timer') : ''}
 
         <div id="kneeExercisesList">
-          ${kneeDraft.exercises.map((ex, idx) => renderExerciseCard('knee', ex, idx, kneeDraft.exercises.length)).join('')}
+          ${kneeDraft.exercises.length
+            ? kneeDraft.exercises.map((ex, idx) => renderExerciseCard('knee', ex, idx, kneeDraft.exercises.length)).join('')
+            : '<div class="text-muted mb-8">Noch keine Übungen in diesem Eintrag. Füge unten Aufwärm- oder Hauptübungen hinzu.</div>'}
         </div>
 
         <div class="flex-gap mt-8">
-          <button id="btnAddKneeEx" class="btn btn-sm" type="button">+ Übung aus Katalog</button>
+          <button id="btnAddKneeWarmup" class="btn btn-sm btn-amber" type="button">+ Aufwärmübung</button>
+          <button id="btnAddKneeEx" class="btn btn-sm" type="button">+ Hauptübung</button>
         </div>
 
         <div class="field mt-12">
@@ -2615,34 +2802,54 @@
           <textarea id="kneeNotes" rows="2" placeholder="Wie hat die Patellarsehne reagiert?">${escapeHTML(kneeDraft.notes)}</textarea>
         </div>
 
-        <button id="btnSaveKnee" class="btn btn-primary btn-block mt-12" type="button">KNIE-REHA ABSCHLIESSEN & SPEICHERN</button>
+        ${isEditing ? `
+          <div class="edit-action-row">
+            <button class="btn btn-muted" data-cancel-edit="knee" type="button">ABBRECHEN</button>
+            <button id="btnSaveKnee" class="btn btn-primary" type="button">ÄNDERUNGEN SPEICHERN</button>
+          </div>
+        ` : `
+          <button id="btnSaveKnee" class="btn btn-primary btn-block mt-12" type="button">${escapeHTML(activePlan.name)} ABSCHLIESSEN & SPEICHERN</button>
+        `}
       </section>
     `;
   }
 
   function renderUpperQuest() {
+    const isEditing = !!upperDraft.editingWorkoutId;
+    const activePlan = getActiveTemplate('upper');
     return `
-      <section class="sys-card">
-        <div class="section-label">
+      <section class="sys-card ${isEditing ? 'amber' : ''}">
+        <div class="section-label ${isEditing ? 'amber' : ''}">
           <span>[KRAFT-DUNGEON // OBERKÖRPER GYM]</span>
-          <span class="badge">VORLAGE AUTO-GESPEICHERT</span>
+          <span class="badge ${isEditing ? 'amber' : ''}">${isEditing ? 'BEARBEITEN' : escapeHTML(activePlan.name)}</span>
         </div>
 
+        ${isEditing ? renderEditBanner('upper', upperDraft.date) : renderPlanBar('upper')}
+
         <div class="field-row">
+          ${isEditing ? `
+            <div class="field">
+              <label><span>Titel des Eintrags</span></label>
+              <input id="upperEditTitle" type="text" value="${escapeHTML(upperDraft.editingTitle)}" placeholder="Oberkörper (Gym)" />
+            </div>
+          ` : ''}
           <div class="field">
             <label><span>Datum</span></label>
             <input id="upperDate" type="date" value="${upperDraft.date}" />
           </div>
         </div>
 
-        ${renderCountdownBox([60, 90, 120, 180], 'Satz-Pausentimer')}
+        ${!isEditing ? renderCountdownBox([60, 90, 120, 300, 600], 'Satz-Pause / Warm-up Timer') : ''}
 
         <div id="upperExercisesList">
-          ${upperDraft.exercises.map((ex, idx) => renderExerciseCard('upper', ex, idx, upperDraft.exercises.length)).join('')}
+          ${upperDraft.exercises.length
+            ? upperDraft.exercises.map((ex, idx) => renderExerciseCard('upper', ex, idx, upperDraft.exercises.length)).join('')
+            : '<div class="text-muted mb-8">Noch keine Übungen in diesem Eintrag. Füge unten Aufwärm- oder Hauptübungen hinzu.</div>'}
         </div>
 
         <div class="flex-gap mt-8">
-          <button id="btnAddUpperEx" class="btn btn-sm" type="button">+ Übung aus Katalog</button>
+          <button id="btnAddUpperWarmup" class="btn btn-sm btn-amber" type="button">+ Aufwärmübung</button>
+          <button id="btnAddUpperEx" class="btn btn-sm" type="button">+ Hauptübung</button>
         </div>
 
         <div class="field mt-12">
@@ -2650,24 +2857,39 @@
           <textarea id="upperNotes" rows="2" placeholder="Pump, Technik, nächstes Gewichtsziel...">${escapeHTML(upperDraft.notes)}</textarea>
         </div>
 
-        <button id="btnSaveUpper" class="btn btn-primary btn-block mt-12" type="button">GYM-SESSION ABSCHLIESSEN & SPEICHERN</button>
+        ${isEditing ? `
+          <div class="edit-action-row">
+            <button class="btn btn-muted" data-cancel-edit="upper" type="button">ABBRECHEN</button>
+            <button id="btnSaveUpper" class="btn btn-primary" type="button">ÄNDERUNGEN SPEICHERN</button>
+          </div>
+        ` : `
+          <button id="btnSaveUpper" class="btn btn-primary btn-block mt-12" type="button">${escapeHTML(activePlan.name)} ABSCHLIESSEN & SPEICHERN</button>
+        `}
       </section>
     `;
   }
 
   function renderExerciseCard(mode, ex, exIdx, totalLen) {
     const isKnee = mode === 'knee';
+    const isWarmup = !!ex.isWarmup;
     const prev = !isKnee ? getLastExerciseLog(ex.name) : null;
-    const unitLabel = ex.metric === 'sec' ? 'Sek.' : 'Wdh.';
-    const rowCls = isKnee
-      ? (ex.useWeight ? 'set-row knee-weight' : 'set-row knee-no-weight')
-      : (ex.useWeight ? 'set-row' : 'set-row no-weight');
+    const unitLabel = ex.metric === 'min' ? 'Min.' : ex.metric === 'sec' ? 'Sek.' : 'Wdh.';
+    const weightLabel = ex.metric === 'min' ? 'W / St.' : 'kg';
+    const valStep = ex.metric === 'min' ? '0.5' : '1';
+    const showRir = !isKnee && !isWarmup && ex.metric === 'reps';
+
+    const rowCls = showRir
+      ? (ex.useWeight ? 'set-row' : 'set-row no-weight')
+      : (ex.useWeight ? 'set-row knee-weight' : 'set-row knee-no-weight');
 
     return `
-      <div class="ex-card">
+      <div class="ex-card ${isWarmup ? 'warmup' : ''}">
         <div class="ex-header">
           <div>
-            <div class="ex-name">${escapeHTML(ex.name)}</div>
+            <div class="ex-name">
+              ${isWarmup ? '<span class="badge amber" style="margin-right:6px;font-size:10px;vertical-align:middle;">WARM-UP</span>' : ''}
+              ${escapeHTML(ex.name)}
+            </div>
             <div class="ex-meta">${escapeHTML(ex.target)}${ex.badge ? ' • ' + escapeHTML(ex.badge) : ''}</div>
           </div>
           <div class="ex-controls">
@@ -2682,17 +2904,17 @@
         <div class="set-table">
           <div class="${rowCls} set-head">
             <span style="text-align:center">#</span>
-            ${ex.useWeight ? '<span>kg</span>' : ''}
+            ${ex.useWeight ? `<span>${weightLabel}</span>` : ''}
             <span>${unitLabel}</span>
-            ${!isKnee ? '<span>RIR</span>' : ''}
+            ${showRir ? '<span>RIR</span>' : ''}
             <span style="text-align:center">OK</span>
           </div>
           ${ex.sets.map((s, sIdx) => `
             <div class="${rowCls}">
               <span class="set-idx">${sIdx + 1}</span>
               ${ex.useWeight ? `<input type="number" step="0.25" value="${s.weight}" data-set-field="${mode}:${exIdx}:${sIdx}:weight" />` : ''}
-              <input type="number" step="1" value="${s.reps}" data-set-field="${mode}:${exIdx}:${sIdx}:reps" />
-              ${!isKnee ? `<input type="number" step="1" min="0" max="5" value="${s.rir === '' ? '' : s.rir}" data-set-field="${mode}:${exIdx}:${sIdx}:rir" />` : ''}
+              <input type="number" step="${valStep}" value="${s.reps}" data-set-field="${mode}:${exIdx}:${sIdx}:reps" />
+              ${showRir ? `<input type="number" step="1" min="0" max="5" value="${s.rir === '' ? '' : s.rir}" data-set-field="${mode}:${exIdx}:${sIdx}:rir" />` : ''}
               <button class="set-check ${s.done ? 'done' : ''}" data-set-done="${mode}:${exIdx}:${sIdx}" type="button">${s.done ? '✓' : '○'}</button>
             </div>
           `).join('')}
@@ -2707,6 +2929,7 @@
   }
 
   function renderHandstandQuest() {
+    const isEditing = !!hsDraft.editingWorkoutId;
     const activeNode = ALL_HANDSTAND_NODES.find((n) => n.id === hsDraft.nodeId) || ALL_HANDSTAND_NODES[1];
     const top3 = [...hsDraft.attempts]
       .map((a) => Number(a.duration) || 0)
@@ -2721,11 +2944,20 @@
     ];
 
     return `
-      <section class="sys-card">
-        <div class="section-label">
+      <section class="sys-card ${isEditing ? 'amber' : ''}">
+        <div class="section-label ${isEditing ? 'amber' : ''}">
           <span>[SKILL-TRAINING // HANDSTAND]</span>
-          <span class="badge amber">TOP-3 Ø: ${avgTop3}s</span>
+          <span class="badge amber">${isEditing ? 'BEARBEITEN' : `TOP-3 Ø: ${avgTop3}s`}</span>
         </div>
+
+        ${isEditing ? renderEditBanner('handstand', hsDraft.date) : ''}
+
+        ${isEditing ? `
+          <div class="field mb-8">
+            <label><span>Titel des Eintrags</span></label>
+            <input id="hsEditTitle" type="text" value="${escapeHTML(hsDraft.editingTitle)}" placeholder="Handstand-Session" />
+          </div>
+        ` : ''}
 
         <div class="field-row">
           <div class="field">
@@ -2769,15 +3001,18 @@
         <div class="ex-card">
           <div class="section-label">
             <span>VERSUCHE DIESER SESSION (${hsDraft.attempts.length})</span>
+            <span class="badge muted">TOP-3 Ø: ${avgTop3}s</span>
           </div>
           ${hsDraft.attempts.length === 0 ? '<div class="text-muted">Noch keine Versuche geloggt. Stoppuhr starten oder manuell hinzufügen.</div>' : ''}
           ${hsDraft.attempts.map((a, idx) => `
-            <div class="log-item" style="margin-bottom:6px;">
-              <div>
-                <div class="log-title">#${idx + 1} — ${Number(a.duration).toFixed(1)}s</div>
-                <div class="log-sub">${escapeHTML(a.drill)} • Qualität ${a.quality}/5</div>
+            <div class="log-item cat-handstand" style="margin-bottom:6px;">
+              <div style="flex:1;min-width:110px;">
+                <div class="log-title">#${idx + 1}</div>
+                <div class="log-sub">${escapeHTML(a.drill)}</div>
               </div>
               <div class="flex-gap">
+                <input class="hs-dur-input" type="number" step="0.1" min="0.1" value="${Number(a.duration).toFixed(1)}" data-hs-dur="${idx}" title="Dauer in Sekunden" />
+                <span class="text-muted" style="font-size:12px;">s</span>
                 <select data-hs-qual="${idx}" style="width:66px;padding:4px 6px;font-size:13px;">
                   ${[1,2,3,4,5].map((q) => `<option value="${q}" ${Number(a.quality) === q ? 'selected' : ''}>★${q}</option>`).join('')}
                 </select>
@@ -2803,7 +3038,14 @@
           <textarea id="hsNotes" rows="2" placeholder="Balancegefühl, Core, Handgelenke...">${escapeHTML(hsDraft.notes)}</textarea>
         </div>
 
-        <button id="btnSaveHs" class="btn btn-primary btn-block mt-12" type="button">HANDSTAND-SESSION SPEICHERN</button>
+        ${isEditing ? `
+          <div class="edit-action-row">
+            <button class="btn btn-muted" data-cancel-edit="handstand" type="button">ABBRECHEN</button>
+            <button id="btnSaveHs" class="btn btn-primary" type="button">ÄNDERUNGEN SPEICHERN</button>
+          </div>
+        ` : `
+          <button id="btnSaveHs" class="btn btn-primary btn-block mt-12" type="button">HANDSTAND-SESSION SPEICHERN</button>
+        `}
       </section>
     `;
   }
@@ -3225,65 +3467,99 @@
   // =========================================================
   // 14. MODALS: EXERCISE CATALOG & EXERCISE EDITOR
   // =========================================================
-  function openCatalogModal(mode) {
+  function openCatalogModal(mode, initialFilter = 'main') {
     const isKnee = mode === 'knee';
-    const catalog = isKnee ? state.kneeCatalog : state.upperCatalog;
+    let catFilter = initialFilter; // 'warmup' | 'main' | 'all'
+    const mainLabel = isKnee ? 'KNIE / PHYSIO' : 'OBERKÖRPER';
 
     const html = `
-      <input id="catSearch" type="text" placeholder="Übung suchen..." />
+      <div class="cat-filter-row">
+        <button class="btn-chip ${catFilter === 'warmup' ? 'btn-cyan' : ''}" data-cat-tab="warmup" type="button">AUFWÄRMEN</button>
+        <button class="btn-chip ${catFilter === 'main' ? 'btn-cyan' : ''}" data-cat-tab="main" type="button">${mainLabel}</button>
+        <button class="btn-chip ${catFilter === 'all' ? 'btn-cyan' : ''}" data-cat-tab="all" type="button">ALLE</button>
+      </div>
+      <input id="catSearch" type="text" placeholder="Übung suchen (z. B. Ergometer, Kabelzug)..." />
       <div id="catList" class="catalog-list"></div>
       <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
       <div class="section-label"><span>EIGENE ÜBUNG DAUERHAFT ANLEGEN</span></div>
       <div class="field mb-8">
         <label><span>Übungsname</span></label>
-        <input id="newExName" type="text" placeholder="z. B. Bulgarische Split Squats" />
+        <input id="newExName" type="text" placeholder="z. B. Ergometer Intervall oder Kabelzug-Warmup" />
       </div>
       <div class="field-row">
         <div class="field">
           <label><span>Ziel (Text)</span></label>
-          <input id="newExTarget" type="text" value="3 × 10–12 Wdh." />
+          <input id="newExTarget" type="text" value="${initialFilter === 'warmup' ? '1 × 10 Min.' : '3 × 10–12 Wdh.'}" />
         </div>
         <div class="field">
           <label><span>Metrik</span></label>
           <select id="newExMetric">
-            <option value="reps">Wiederholungen</option>
-            <option value="sec">Sekunden (Isometrisch)</option>
+            <option value="reps" ${initialFilter !== 'warmup' ? 'selected' : ''}>Wiederholungen (Wdh.)</option>
+            <option value="sec">Sekunden (Sek.)</option>
+            <option value="min" ${initialFilter === 'warmup' ? 'selected' : ''}>Minuten (Min.)</option>
           </select>
         </div>
       </div>
       <div class="field-row">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="newExWarmup" type="checkbox" ${initialFilter === 'warmup' ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--amber)" />
+          <span>Als Aufwärmübung (Warm-up)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input id="newExWeight" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--cyan)" />
-          <span>Mit Gewicht (kg)</span>
+          <span>Gewicht / Watt / Stufe</span>
         </label>
       </div>
       <div class="field mb-8">
         <label><span>Technik-Hinweis (Badge)</span></label>
-        <input id="newExBadge" type="text" placeholder="z. B. Langsam & kontrolliert" />
+        <input id="newExBadge" type="text" placeholder="z. B. Locker einfahren / Langsam & kontrolliert" />
       </div>
       <button id="btnCreateCustomEx" class="btn btn-primary btn-block btn-sm" type="button">+ IN KATALOG & PLAN ÜBERNEHMEN</button>
     `;
 
-    openModal(isKnee ? '[KNIE / PHYSIO KATALOG]' : '[OBERKÖRPER KATALOG]', html, (body) => {
+    openModal(initialFilter === 'warmup' ? '[AUFWÄRM-KATALOG]' : (isKnee ? '[KNIE / PHYSIO KATALOG]' : '[OBERKÖRPER KATALOG]'), html, (body) => {
       const listEl = body.querySelector('#catList');
       const searchEl = body.querySelector('#catSearch');
+      const metricSel = body.querySelector('#newExMetric');
+      const targetInp = body.querySelector('#newExTarget');
+
+      metricSel.addEventListener('change', () => {
+        if (metricSel.value === 'min') targetInp.value = '1 × 10 Min.';
+        else if (metricSel.value === 'sec') targetInp.value = '3 × 45 Sek.';
+        else targetInp.value = '3 × 10–12 Wdh.';
+      });
+
+      function getCurrentPool() {
+        const mainCatalog = isKnee ? state.kneeCatalog : state.upperCatalog;
+        if (catFilter === 'warmup') return state.warmupCatalog;
+        if (catFilter === 'main') return mainCatalog;
+        return [...state.warmupCatalog, ...mainCatalog];
+      }
 
       function drawList(q = '') {
         const needle = q.trim().toLowerCase();
-        const items = catalog.filter((c) => c.name.toLowerCase().includes(needle) || (c.badge || '').toLowerCase().includes(needle));
-        listEl.innerHTML = items.map((c) => `
-          <div class="catalog-item">
-            <div>
-              <div style="font-weight:700;">${escapeHTML(c.name)}</div>
-              <div class="text-muted" style="font-size:12px;">${escapeHTML(c.target)} ${c.badge ? '• ' + escapeHTML(c.badge) : ''}</div>
+        const pool = getCurrentPool();
+        const items = pool.filter((c) => c.name.toLowerCase().includes(needle) || (c.badge || '').toLowerCase().includes(needle));
+        listEl.innerHTML = items.map((c) => {
+          const metricTag = c.metric === 'min' ? '<span class="badge">MIN</span>' : c.metric === 'sec' ? '<span class="badge muted">SEK</span>' : '';
+          const warmTag = c.isWarmup ? '<span class="badge amber">WARM-UP</span>' : '';
+          return `
+            <div class="catalog-item">
+              <div>
+                <div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>${escapeHTML(c.name)}</span>
+                  ${warmTag}${metricTag}
+                </div>
+                <div class="text-muted" style="font-size:12px;">${escapeHTML(c.target)} ${c.badge ? '• ' + escapeHTML(c.badge) : ''}</div>
+              </div>
+              <button class="btn btn-sm" data-pick-cat="${escapeHTML(c.name)}" type="button">+</button>
             </div>
-            <button class="btn btn-sm" data-pick-cat="${escapeHTML(c.name)}" type="button">+</button>
-          </div>
-        `).join('') || '<div class="text-muted">Keine Treffer. Unten eigene Übung anlegen.</div>';
+          `;
+        }).join('') || '<div class="text-muted">Keine Treffer. Unten eigene Übung anlegen.</div>';
 
         listEl.querySelectorAll('[data-pick-cat]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const item = catalog.find((c) => c.name === btn.dataset.pickCat);
+            const item = pool.find((c) => c.name === btn.dataset.pickCat);
             if (!item) return;
             addExerciseToDraftAndTemplate(mode, catalogToExercise(item));
             sfxClick();
@@ -3294,23 +3570,35 @@
         });
       }
 
+      body.querySelectorAll('[data-cat-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          catFilter = tabBtn.dataset.catTab;
+          body.querySelectorAll('[data-cat-tab]').forEach((b) => b.classList.toggle('btn-cyan', b.dataset.catTab === catFilter));
+          drawList(searchEl.value);
+        });
+      });
+
       drawList();
       searchEl.addEventListener('input', () => drawList(searchEl.value));
 
       body.querySelector('#btnCreateCustomEx').addEventListener('click', () => {
         const name = body.querySelector('#newExName').value.trim();
         if (!name) return showToast('[WARNUNG] Bitte Übungsname eingeben.');
+        const metric = body.querySelector('#newExMetric').value;
+        const isWarmup = body.querySelector('#newExWarmup').checked;
         const item = {
           name,
-          metric: body.querySelector('#newExMetric').value,
+          metric,
           useWeight: body.querySelector('#newExWeight').checked,
-          target: body.querySelector('#newExTarget').value.trim() || '3 × 10 Wdh.',
+          isWarmup,
+          target: body.querySelector('#newExTarget').value.trim() || (metric === 'min' ? '1 × 10 Min.' : metric === 'sec' ? '3 × 45 Sek.' : '3 × 10 Wdh.'),
           badge: body.querySelector('#newExBadge').value.trim(),
-          defaultSets: 3,
-          defaultReps: body.querySelector('#newExMetric').value === 'sec' ? 45 : 10,
+          defaultSets: metric === 'min' ? 1 : (isWarmup ? 2 : 3),
+          defaultReps: metric === 'min' ? 10 : metric === 'sec' ? 45 : 10,
           defaultWeight: 0
         };
-        if (isKnee) state.kneeCatalog.unshift(item);
+        if (isWarmup) state.warmupCatalog.unshift(item);
+        else if (isKnee) state.kneeCatalog.unshift(item);
         else state.upperCatalog.unshift(item);
         addExerciseToDraftAndTemplate(mode, catalogToExercise(item));
         saveState();
@@ -3340,8 +3628,9 @@
         <div class="field">
           <label><span>Metrik</span></label>
           <select id="editExMetric">
-            <option value="reps" ${ex.metric !== 'sec' ? 'selected' : ''}>Wiederholungen</option>
-            <option value="sec" ${ex.metric === 'sec' ? 'selected' : ''}>Sekunden</option>
+            <option value="reps" ${ex.metric === 'reps' || !ex.metric ? 'selected' : ''}>Wiederholungen (Wdh.)</option>
+            <option value="sec" ${ex.metric === 'sec' ? 'selected' : ''}>Sekunden (Sek.)</option>
+            <option value="min" ${ex.metric === 'min' ? 'selected' : ''}>Minuten (Min.)</option>
           </select>
         </div>
       </div>
@@ -3349,11 +3638,17 @@
         <label><span>Technik-Hinweis</span></label>
         <input id="editExBadge" type="text" value="${escapeHTML(ex.badge || '')}" />
       </div>
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;">
-        <input id="editExWeight" type="checkbox" ${ex.useWeight ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--cyan)" />
-        <span>Gewicht (kg) anzeigen</span>
-      </label>
-      <button id="btnSaveEditEx" class="btn btn-primary btn-block" type="button">ÄNDERUNGEN IN VORLAGE SPEICHERN</button>
+      <div class="field-row" style="margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="editExWarmup" type="checkbox" ${ex.isWarmup ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--amber)" />
+          <span>Aufwärmübung (Warm-up)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="editExWeight" type="checkbox" ${ex.useWeight ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--cyan)" />
+          <span>Gewicht / Watt / Stufe</span>
+        </label>
+      </div>
+      <button id="btnSaveEditEx" class="btn btn-primary btn-block" type="button">${draft.editingWorkoutId ? 'ÜBUNG IM EINTRAG AKTUALISIEREN' : 'ÄNDERUNGEN IN PLAN SPEICHERN'}</button>
     `;
 
     openModal('[ÜBUNG BEARBEITEN]', html, (body) => {
@@ -3365,11 +3660,86 @@
         ex.metric = body.querySelector('#editExMetric').value;
         ex.badge = body.querySelector('#editExBadge').value.trim();
         ex.useWeight = body.querySelector('#editExWeight').checked;
+        ex.isWarmup = body.querySelector('#editExWarmup').checked;
         syncTemplateFromDraft(mode);
         sfxClick();
         closeModal();
         render();
-        showToast('[SYSTEM] Übung & Standard-Vorlage aktualisiert.');
+        showToast(draft.editingWorkoutId ? '[SYSTEM] Übung im Eintrag aktualisiert.' : '[SYSTEM] Übung im aktuellen Plan aktualisiert.');
+      });
+    });
+  }
+
+  function openNewPlanModal(mode) {
+    const list = mode === 'knee' ? state.kneeTemplates : state.upperTemplates;
+    const defaultName = mode === 'knee' ? `Knie-Reha ${list.length + 1}` : `Oberkörper ${list.length + 1}`;
+    const currentPlan = getActiveTemplate(mode);
+
+    const html = `
+      <div class="field mb-8">
+        <label><span>Name des neuen Trainingsplans</span></label>
+        <input id="newPlanName" type="text" value="${escapeHTML(defaultName)}" placeholder="z. B. Knie-Reha 3" />
+      </div>
+      <div class="field mb-8">
+        <label><span>Startinhalt</span></label>
+        <select id="newPlanSource">
+          <option value="copy">Kopie von „${escapeHTML(currentPlan.name)}“</option>
+          <option value="empty">Leerer Plan (selbst zusammenstellen)</option>
+        </select>
+      </div>
+      <button id="btnCreatePlan" class="btn btn-primary btn-block" type="button">PLAN ANLEGEN & AUSWÄHLEN</button>
+    `;
+
+    openModal(mode === 'knee' ? '[NEUER KNIE-REHA PLAN]' : '[NEUER OBERKÖRPER PLAN]', html, (body) => {
+      body.querySelector('#btnCreatePlan').addEventListener('click', () => {
+        const name = body.querySelector('#newPlanName').value.trim();
+        if (!name) return showToast('[WARNUNG] Bitte Plannamen eingeben.');
+        const src = body.querySelector('#newPlanSource').value;
+        const exercises = src === 'copy'
+          ? deepClone(currentPlan.exercises).map((ex) => ({ ...ex, sets: ex.sets.map((s) => ({ ...s, done: false })) }))
+          : [];
+        const newPlan = {
+          id: `${mode}-${Date.now()}`,
+          name,
+          exercises
+        };
+        if (mode === 'knee') {
+          state.kneeTemplates.push(newPlan);
+          state.activeKneeTemplateId = newPlan.id;
+          kneeDraft.exercises = deepClone(newPlan.exercises);
+        } else {
+          state.upperTemplates.push(newPlan);
+          state.activeUpperTemplateId = newPlan.id;
+          upperDraft.exercises = deepClone(newPlan.exercises);
+        }
+        saveState();
+        sfxLevelUp();
+        closeModal();
+        render();
+        showToast(`[SYSTEM] Plan „${name}“ erstellt.`);
+      });
+    });
+  }
+
+  function openRenamePlanModal(mode) {
+    const plan = getActiveTemplate(mode);
+    const html = `
+      <div class="field mb-8">
+        <label><span>Neuer Name</span></label>
+        <input id="renamePlanInput" type="text" value="${escapeHTML(plan.name)}" />
+      </div>
+      <button id="btnRenamePlanSave" class="btn btn-primary btn-block" type="button">UMBENENNEN</button>
+    `;
+    openModal('[PLAN UMBENENNEN]', html, (body) => {
+      body.querySelector('#btnRenamePlanSave').addEventListener('click', () => {
+        const name = body.querySelector('#renamePlanInput').value.trim();
+        if (!name) return;
+        plan.name = name;
+        saveState();
+        sfxClick();
+        closeModal();
+        render();
+        showToast(`[SYSTEM] Plan umbenannt in „${name}“.`);
       });
     });
   }
@@ -3441,22 +3811,119 @@
   }
 
   // =========================================================
-  // 15. TEMPLATE SYNC HELPERS
+  // 15. TEMPLATE SYNC HELPERS (MULTI-PLAN)
   // =========================================================
   function syncTemplateFromDraft(mode) {
     const draft = mode === 'knee' ? kneeDraft : upperDraft;
+    // Never overwrite reusable training templates while editing a saved historical entry
+    if (draft.editingWorkoutId) return;
     const tpl = deepClone(draft.exercises).map((ex) => ({
       ...ex,
       sets: ex.sets.map((s) => ({ ...s, done: false }))
     }));
-    if (mode === 'knee') state.kneeTemplate = tpl;
-    else state.upperTemplate = tpl;
+    const activePlan = getActiveTemplate(mode);
+    if (activePlan) activePlan.exercises = tpl;
     saveState();
+  }
+
+  function startEditWorkout(workoutId) {
+    const w = state.workouts.find((x) => x.id === workoutId);
+    if (!w) return;
+    stopCountdown();
+    if (stopwatch.running) {
+      clearInterval(stopwatch.intervalId);
+      stopwatch.running = false;
+      stopwatch.elapsed = 0;
+    }
+    editReturnTab = currentTab === 'quests' ? 'status' : currentTab;
+
+    if (w.hasKnee && w.knee) {
+      kneeDraft = {
+        editingWorkoutId: w.id,
+        editingTitle: w.title || 'Knie-Reha',
+        date: w.date || todayISO(),
+        angle: w.knee.angle ?? 55,
+        painTraining: w.knee.painTraining ?? 0,
+        pain24h: w.knee.pain24h === undefined ? null : w.knee.pain24h,
+        notes: w.notes || '',
+        exercises: deepClone(w.knee.exercises || []).map((ex) => ({
+          ...ex,
+          metric: ex.metric || 'reps',
+          useWeight: !!ex.useWeight,
+          isWarmup: !!ex.isWarmup,
+          sets: Array.isArray(ex.sets) && ex.sets.length ? ex.sets : [{ done: false, weight: 0, reps: 10, rir: '' }]
+        }))
+      };
+      questSubTab = 'knee';
+    } else if (w.hasUpper && w.upper) {
+      upperDraft = {
+        editingWorkoutId: w.id,
+        editingTitle: w.title || 'Oberkörper (Gym)',
+        date: w.date || todayISO(),
+        notes: w.notes || '',
+        exercises: deepClone(w.upper.exercises || []).map((ex) => ({
+          ...ex,
+          metric: ex.metric || 'reps',
+          useWeight: !!ex.useWeight,
+          isWarmup: !!ex.isWarmup,
+          sets: Array.isArray(ex.sets) && ex.sets.length ? ex.sets : [{ done: false, weight: 0, reps: 10, rir: 2 }]
+        }))
+      };
+      questSubTab = 'upper';
+    } else if (w.hasHandstand && w.handstand) {
+      let nodeId = w.handstand.nodeId;
+      if (!nodeId) {
+        const firstDrill = (w.handstand.attempts || [])[0]?.drill || '';
+        const matched = ALL_HANDSTAND_NODES.find((n) => n.drill === firstDrill);
+        nodeId = matched ? matched.id : `${w.handstand.level || 1}.1`;
+      }
+      hsDraft = {
+        editingWorkoutId: w.id,
+        editingTitle: w.title || 'Handstand-Session',
+        date: w.date || todayISO(),
+        nodeId,
+        checklist: Array.isArray(w.handstand.checklist) && w.handstand.checklist.length === 3
+          ? [...w.handstand.checklist]
+          : [false, false, false],
+        wristPain: w.handstand.wristPain ?? 0,
+        shoulderPain: w.handstand.shoulderPain ?? 0,
+        notes: w.notes || '',
+        attempts: deepClone(w.handstand.attempts || [])
+      };
+      questSubTab = 'handstand';
+    } else {
+      return;
+    }
+
+    currentTab = 'quests';
+    sfxClick();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`[SYSTEM] Eintrag vom ${formatDateDE(w.date)} im Bearbeitungsmodus.`);
+  }
+
+  function cancelEditWorkout(mode) {
+    if (mode === 'knee') kneeDraft = createFreshKneeDraft();
+    else if (mode === 'upper') upperDraft = createFreshUpperDraft();
+    else if (mode === 'handstand') hsDraft = createFreshHsDraft();
+    currentTab = editReturnTab || 'status';
+    sfxClick();
+    render();
+    showToast('[SYSTEM] Bearbeitung abgebrochen.');
   }
 
   function addExerciseToDraftAndTemplate(mode, exObj) {
     const draft = mode === 'knee' ? kneeDraft : upperDraft;
-    draft.exercises.push(exObj);
+    if (exObj.isWarmup) {
+      // Insert right after existing warm-ups so warm-ups stay cleanly at the top
+      let insertAt = 0;
+      while (insertAt < draft.exercises.length && draft.exercises[insertAt].isWarmup) {
+        insertAt++;
+      }
+      draft.exercises.splice(insertAt, 0, exObj);
+    } else {
+      draft.exercises.push(exObj);
+    }
     syncTemplateFromDraft(mode);
   }
 
@@ -3575,11 +4042,25 @@
       });
     }
 
+    // Edit saved workout
+    root.querySelectorAll('[data-edit-workout]').forEach((btn) => {
+      btn.addEventListener('click', () => startEditWorkout(btn.dataset.editWorkout));
+    });
+
+    // Cancel editing saved workout
+    root.querySelectorAll('[data-cancel-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => cancelEditWorkout(btn.dataset.cancelEdit));
+    });
+
     // Delete workout
     root.querySelectorAll('[data-del-workout]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!confirm('Diesen Trainings-Log wirklich löschen?')) return;
-        state.workouts = state.workouts.filter((w) => w.id !== btn.dataset.delWorkout);
+        const delId = btn.dataset.delWorkout;
+        state.workouts = state.workouts.filter((w) => w.id !== delId);
+        if (kneeDraft.editingWorkoutId === delId) kneeDraft = createFreshKneeDraft();
+        if (upperDraft.editingWorkoutId === delId) upperDraft = createFreshUpperDraft();
+        if (hsDraft.editingWorkoutId === delId) hsDraft = createFreshHsDraft();
         saveState();
         sfxClick();
         render();
@@ -3618,10 +4099,86 @@
       });
     }
 
+    // Multi-plan selector & management bindings (shared Knee & Upper)
+    root.querySelectorAll('[data-plan-select]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const mode = sel.dataset.planSelect;
+        if (mode === 'knee') {
+          state.activeKneeTemplateId = sel.value;
+          kneeDraft.exercises = deepClone(getActiveTemplate('knee').exercises);
+        } else {
+          state.activeUpperTemplateId = sel.value;
+          upperDraft.exercises = deepClone(getActiveTemplate('upper').exercises);
+        }
+        saveState();
+        sfxClick();
+        render();
+        showToast(`[SYSTEM] Plan geladen: ${getActiveTemplate(mode).name}`);
+      });
+    });
+
+    root.querySelectorAll('[data-plan-new]').forEach((btn) => {
+      btn.addEventListener('click', () => openNewPlanModal(btn.dataset.planNew));
+    });
+
+    root.querySelectorAll('[data-plan-rename]').forEach((btn) => {
+      btn.addEventListener('click', () => openRenamePlanModal(btn.dataset.planRename));
+    });
+
+    root.querySelectorAll('[data-plan-dup]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.planDup;
+        const cur = getActiveTemplate(mode);
+        const copy = {
+          id: `${mode}-${Date.now()}`,
+          name: `${cur.name} (Kopie)`,
+          exercises: deepClone(cur.exercises).map((ex) => ({ ...ex, sets: ex.sets.map((s) => ({ ...s, done: false })) }))
+        };
+        if (mode === 'knee') {
+          state.kneeTemplates.push(copy);
+          state.activeKneeTemplateId = copy.id;
+          kneeDraft.exercises = deepClone(copy.exercises);
+        } else {
+          state.upperTemplates.push(copy);
+          state.activeUpperTemplateId = copy.id;
+          upperDraft.exercises = deepClone(copy.exercises);
+        }
+        saveState();
+        sfxClick();
+        render();
+        showToast(`[SYSTEM] Plan dupliziert: ${copy.name}`);
+      });
+    });
+
+    root.querySelectorAll('[data-plan-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.planDel;
+        const list = mode === 'knee' ? state.kneeTemplates : state.upperTemplates;
+        if (list.length <= 1) return;
+        const cur = getActiveTemplate(mode);
+        if (!confirm(`Plan „${cur.name}“ wirklich löschen?`)) return;
+        if (mode === 'knee') {
+          state.kneeTemplates = state.kneeTemplates.filter((t) => t.id !== cur.id);
+          state.activeKneeTemplateId = state.kneeTemplates[0].id;
+          kneeDraft.exercises = deepClone(state.kneeTemplates[0].exercises);
+        } else {
+          state.upperTemplates = state.upperTemplates.filter((t) => t.id !== cur.id);
+          state.activeUpperTemplateId = state.upperTemplates[0].id;
+          upperDraft.exercises = deepClone(state.upperTemplates[0].exercises);
+        }
+        saveState();
+        sfxClick();
+        render();
+        showToast(`[SYSTEM] Plan „${cur.name}“ gelöscht.`);
+      });
+    });
+
     // Knee form bindings
     const kneeDate = root.querySelector('#kneeDate');
     if (kneeDate) {
       kneeDate.addEventListener('change', () => (kneeDraft.date = kneeDate.value));
+      const kneeTitleInp = root.querySelector('#kneeEditTitle');
+      if (kneeTitleInp) kneeTitleInp.addEventListener('input', (e) => (kneeDraft.editingTitle = e.target.value));
       const ang = root.querySelector('#kneeAngle');
       ang.addEventListener('input', () => {
         kneeDraft.angle = Number(ang.value);
@@ -3643,13 +4200,39 @@
         render();
       });
       root.querySelector('#kneeNotes').addEventListener('input', (e) => (kneeDraft.notes = e.target.value));
-      root.querySelector('#btnAddKneeEx').addEventListener('click', () => openCatalogModal('knee'));
+      root.querySelector('#btnAddKneeWarmup').addEventListener('click', () => openCatalogModal('knee', 'warmup'));
+      root.querySelector('#btnAddKneeEx').addEventListener('click', () => openCatalogModal('knee', 'main'));
       root.querySelector('#btnSaveKnee').addEventListener('click', () => {
+        if (kneeDraft.editingWorkoutId) {
+          const existing = state.workouts.find((w) => w.id === kneeDraft.editingWorkoutId);
+          if (existing) {
+            existing.date = kneeDraft.date;
+            existing.title = kneeDraft.editingTitle.trim() || existing.title || 'Knie-Reha';
+            existing.notes = kneeDraft.notes.trim();
+            existing.updatedAt = new Date().toISOString();
+            existing.knee = {
+              angle: kneeDraft.angle,
+              painTraining: kneeDraft.painTraining,
+              pain24h: kneeDraft.pain24h,
+              exercises: deepClone(kneeDraft.exercises)
+            };
+          }
+          kneeDraft = createFreshKneeDraft();
+          saveState();
+          sfxLevelUp();
+          showToast('[SYSTEM] Knie-Reha Eintrag aktualisiert.');
+          currentTab = editReturnTab || 'status';
+          render();
+          return;
+        }
+
+        const activePlan = getActiveTemplate('knee');
         const entry = {
           id: 'w-' + Date.now() + '-kn',
           date: kneeDraft.date,
           type: 'knee_home',
-          title: 'Knie-Reha',
+          templateId: activePlan.id,
+          title: activePlan.name,
           hasKnee: true,
           hasUpper: false,
           hasHandstand: false,
@@ -3664,12 +4247,10 @@
         };
         state.workouts.push(entry);
         syncTemplateFromDraft('knee');
-        kneeDraft.exercises = deepClone(state.kneeTemplate);
-        kneeDraft.notes = '';
-        kneeDraft.pain24h = null;
+        kneeDraft = createFreshKneeDraft();
         saveState();
         sfxLevelUp();
-        showToast('[SYSTEM] Knie-Reha abgeschlossen! +XP erhalten.');
+        showToast(`[SYSTEM] ${activePlan.name} abgeschlossen! +XP erhalten.`);
         currentTab = 'status';
         render();
       });
@@ -3679,14 +4260,39 @@
     const upperDate = root.querySelector('#upperDate');
     if (upperDate) {
       upperDate.addEventListener('change', () => (upperDraft.date = upperDate.value));
+      const upperTitleInp = root.querySelector('#upperEditTitle');
+      if (upperTitleInp) upperTitleInp.addEventListener('input', (e) => (upperDraft.editingTitle = e.target.value));
       root.querySelector('#upperNotes').addEventListener('input', (e) => (upperDraft.notes = e.target.value));
-      root.querySelector('#btnAddUpperEx').addEventListener('click', () => openCatalogModal('upper'));
+      root.querySelector('#btnAddUpperWarmup').addEventListener('click', () => openCatalogModal('upper', 'warmup'));
+      root.querySelector('#btnAddUpperEx').addEventListener('click', () => openCatalogModal('upper', 'main'));
       root.querySelector('#btnSaveUpper').addEventListener('click', () => {
+        if (upperDraft.editingWorkoutId) {
+          const existing = state.workouts.find((w) => w.id === upperDraft.editingWorkoutId);
+          if (existing) {
+            existing.date = upperDraft.date;
+            existing.title = upperDraft.editingTitle.trim() || existing.title || 'Oberkörper (Gym)';
+            existing.notes = upperDraft.notes.trim();
+            existing.updatedAt = new Date().toISOString();
+            existing.upper = {
+              exercises: deepClone(upperDraft.exercises)
+            };
+          }
+          upperDraft = createFreshUpperDraft();
+          saveState();
+          sfxLevelUp();
+          showToast('[SYSTEM] Gym-Eintrag aktualisiert.');
+          currentTab = editReturnTab || 'status';
+          render();
+          return;
+        }
+
+        const activePlan = getActiveTemplate('upper');
         const entry = {
           id: 'w-' + Date.now() + '-up',
           date: upperDraft.date,
           type: 'upper_a',
-          title: 'Oberkörper (Gym)',
+          templateId: activePlan.id,
+          title: activePlan.name,
           hasKnee: false,
           hasUpper: true,
           hasHandstand: false,
@@ -3698,11 +4304,10 @@
         };
         state.workouts.push(entry);
         syncTemplateFromDraft('upper');
-        upperDraft.exercises = deepClone(state.upperTemplate);
-        upperDraft.notes = '';
+        upperDraft = createFreshUpperDraft();
         saveState();
         sfxLevelUp();
-        showToast('[SYSTEM] Kraft-Dungeon abgeschlossen! +XP & PRs aktualisiert.');
+        showToast(`[SYSTEM] ${activePlan.name} abgeschlossen! +XP & PRs aktualisiert.`);
         currentTab = 'status';
         render();
       });
@@ -3796,11 +4401,15 @@
     const hsDate = root.querySelector('#hsDate');
     if (hsDate) {
       hsDate.addEventListener('change', () => (hsDraft.date = hsDate.value));
+      const hsTitleInp = root.querySelector('#hsEditTitle');
+      if (hsTitleInp) hsTitleInp.addEventListener('input', (e) => (hsDraft.editingTitle = e.target.value));
       const sel = root.querySelector('#hsNodeSelect');
       sel.addEventListener('change', () => {
         hsDraft.nodeId = sel.value;
-        state.activeHandstandNodeId = sel.value;
-        saveState();
+        if (!hsDraft.editingWorkoutId) {
+          state.activeHandstandNodeId = sel.value;
+          saveState();
+        }
         render();
       });
       root.querySelectorAll('[data-hs-check]').forEach((cb) => {
@@ -3811,6 +4420,13 @@
       });
       root.querySelector('#btnHsSwToggle').addEventListener('click', toggleStopwatch);
       root.querySelector('#btnHsManualAdd').addEventListener('click', openManualHsModal);
+      root.querySelectorAll('[data-hs-dur]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const val = Math.max(0.1, Number(inp.value) || 0.1);
+          hsDraft.attempts[Number(inp.dataset.hsDur)].duration = Number(val.toFixed(1));
+          render();
+        });
+      });
       root.querySelectorAll('[data-hs-qual]').forEach((qSel) => {
         qSel.addEventListener('change', () => {
           hsDraft.attempts[Number(qSel.dataset.hsQual)].quality = Number(qSel.value);
@@ -3819,6 +4435,7 @@
       root.querySelectorAll('[data-hs-del]').forEach((b) => {
         b.addEventListener('click', () => {
           hsDraft.attempts.splice(Number(b.dataset.hsDel), 1);
+          sfxClick();
           render();
         });
       });
@@ -3834,11 +4451,42 @@
       });
       root.querySelector('#hsNotes').addEventListener('input', (e) => (hsDraft.notes = e.target.value));
       root.querySelector('#btnSaveHs').addEventListener('click', () => {
-        if (!hsDraft.attempts.length) return showToast('[WARNUNG] Mindestens 1 Versuch loggen.');
+        if (!hsDraft.editingWorkoutId && !hsDraft.attempts.length) {
+          return showToast('[WARNUNG] Mindestens 1 Versuch loggen.');
+        }
         const sorted = hsDraft.attempts.map((a) => Number(a.duration) || 0).sort((a, b) => b - a);
         const top3 = sorted.slice(0, 3);
-        const avgTop3 = Number((top3.reduce((a, b) => a + b, 0) / top3.length).toFixed(1));
+        const avgTop3 = top3.length ? Number((top3.reduce((a, b) => a + b, 0) / top3.length).toFixed(1)) : 0;
         const stageNum = Number(hsDraft.nodeId.split('.')[0]) || 1;
+        const payload = {
+          level: stageNum,
+          nodeId: hsDraft.nodeId,
+          checklist: [...hsDraft.checklist],
+          attempts: deepClone(hsDraft.attempts),
+          bestFreeHold: stageNum >= 2 && sorted.length ? sorted[0] : 0,
+          avgTop3,
+          wristPain: hsDraft.wristPain,
+          shoulderPain: hsDraft.shoulderPain
+        };
+
+        if (hsDraft.editingWorkoutId) {
+          const existing = state.workouts.find((w) => w.id === hsDraft.editingWorkoutId);
+          if (existing) {
+            existing.date = hsDraft.date;
+            existing.title = hsDraft.editingTitle.trim() || existing.title || 'Handstand-Session';
+            existing.notes = hsDraft.notes.trim();
+            existing.updatedAt = new Date().toISOString();
+            existing.handstand = payload;
+          }
+          hsDraft = createFreshHsDraft();
+          saveState();
+          sfxLevelUp();
+          showToast('[SYSTEM] Handstand-Eintrag aktualisiert.');
+          currentTab = editReturnTab || 'status';
+          render();
+          return;
+        }
+
         state.workouts.push({
           id: 'w-' + Date.now() + '-hs',
           date: hsDraft.date,
@@ -3849,19 +4497,9 @@
           hasHandstand: true,
           notes: hsDraft.notes.trim(),
           updatedAt: new Date().toISOString(),
-          handstand: {
-            level: stageNum,
-            nodeId: hsDraft.nodeId,
-            checklist: [...hsDraft.checklist],
-            attempts: deepClone(hsDraft.attempts),
-            bestFreeHold: stageNum >= 2 ? sorted[0] : 0,
-            avgTop3,
-            wristPain: hsDraft.wristPain,
-            shoulderPain: hsDraft.shoulderPain
-          }
+          handstand: payload
         });
-        hsDraft.attempts = [];
-        hsDraft.notes = '';
+        hsDraft = createFreshHsDraft();
         saveState();
         sfxLevelUp();
         showToast('[SYSTEM] Handstand-Session gespeichert! +AGI XP.');
@@ -3972,9 +4610,9 @@
       root.querySelectorAll('[data-cal-log]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const targetMode = btn.dataset.calLog;
-          if (targetMode === 'knee') kneeDraft.date = selectedCalendarDate;
-          else if (targetMode === 'upper') upperDraft.date = selectedCalendarDate;
-          else if (targetMode === 'handstand') hsDraft.date = selectedCalendarDate;
+          if (targetMode === 'knee') kneeDraft = createFreshKneeDraft(selectedCalendarDate);
+          else if (targetMode === 'upper') upperDraft = createFreshUpperDraft(selectedCalendarDate);
+          else if (targetMode === 'handstand') hsDraft = createFreshHsDraft(selectedCalendarDate);
           questSubTab = targetMode;
           currentTab = 'quests';
           sfxClick();
@@ -3997,10 +4635,15 @@
           data: {
             workouts: state.workouts,
             physioDates: state.physioDates,
-            kneeTemplate: state.kneeTemplate,
-            upperTemplate: state.upperTemplate,
+            kneeTemplates: state.kneeTemplates,
+            upperTemplates: state.upperTemplates,
+            activeKneeTemplateId: state.activeKneeTemplateId,
+            activeUpperTemplateId: state.activeUpperTemplateId,
+            kneeTemplate: getActiveTemplate('knee').exercises,
+            upperTemplate: getActiveTemplate('upper').exercises,
             kneeCatalog: state.kneeCatalog,
             upperCatalog: state.upperCatalog,
+            warmupCatalog: state.warmupCatalog,
             handstandNodes: state.handstandNodes,
             activeHandstandNodeId: state.activeHandstandNodeId
           }
@@ -4030,16 +4673,24 @@
             if (!Array.isArray(d.workouts)) throw new Error('Ungültiges Format');
             state.workouts = d.workouts;
             if (Array.isArray(d.physioDates)) state.physioDates = d.physioDates;
-            if (Array.isArray(d.kneeTemplate)) {
-              state.kneeTemplate = d.kneeTemplate;
-              kneeDraft.exercises = deepClone(d.kneeTemplate);
+            if (Array.isArray(d.kneeTemplates) && d.kneeTemplates.length) {
+              state.kneeTemplates = d.kneeTemplates;
+              state.activeKneeTemplateId = d.activeKneeTemplateId || d.kneeTemplates[0].id;
+            } else if (Array.isArray(d.kneeTemplate) && d.kneeTemplate.length) {
+              state.kneeTemplates[0].exercises = d.kneeTemplate;
             }
-            if (Array.isArray(d.upperTemplate)) {
-              state.upperTemplate = d.upperTemplate;
-              upperDraft.exercises = deepClone(d.upperTemplate);
+            if (Array.isArray(d.upperTemplates) && d.upperTemplates.length) {
+              state.upperTemplates = d.upperTemplates;
+              state.activeUpperTemplateId = d.activeUpperTemplateId || d.upperTemplates[0].id;
+            } else if (Array.isArray(d.upperTemplate) && d.upperTemplate.length) {
+              state.upperTemplates[0].exercises = d.upperTemplate;
             }
+            kneeDraft = createFreshKneeDraft();
+            upperDraft = createFreshUpperDraft();
+            hsDraft = createFreshHsDraft();
             if (Array.isArray(d.kneeCatalog)) state.kneeCatalog = d.kneeCatalog;
             if (Array.isArray(d.upperCatalog)) state.upperCatalog = d.upperCatalog;
+            if (Array.isArray(d.warmupCatalog)) state.warmupCatalog = d.warmupCatalog;
             if (d.handstandNodes) state.handstandNodes = d.handstandNodes;
             if (d.activeHandstandNodeId) state.activeHandstandNodeId = d.activeHandstandNodeId;
             saveState();
@@ -4059,13 +4710,17 @@
     const btnResetTpl = root.querySelector('#btnResetTemplates');
     if (btnResetTpl) {
       btnResetTpl.addEventListener('click', () => {
-        state.kneeTemplate = buildInitialKneeTemplate();
-        state.upperTemplate = buildInitialUpperTemplate();
-        kneeDraft.exercises = deepClone(state.kneeTemplate);
-        upperDraft.exercises = deepClone(state.upperTemplate);
+        state.kneeTemplates = buildInitialKneeTemplates();
+        state.upperTemplates = buildInitialUpperTemplates();
+        state.activeKneeTemplateId = state.kneeTemplates[0].id;
+        state.activeUpperTemplateId = state.upperTemplates[0].id;
+        state.warmupCatalog = deepClone(DEFAULT_WARMUP_CATALOG);
+        kneeDraft = createFreshKneeDraft();
+        upperDraft = createFreshUpperDraft();
+        hsDraft = createFreshHsDraft();
         saveState();
         sfxClick();
-        showToast('[SYSTEM] Übungsvorlagen zurückgesetzt.');
+        showToast('[SYSTEM] Alle Trainingspläne & Warm-ups zurückgesetzt.');
       });
     }
 
@@ -4074,8 +4729,9 @@
       btnFactory.addEventListener('click', () => {
         if (!confirm('Alle lokalen Änderungen löschen und Original-Backup (13 Logs) wiederherstellen?')) return;
         state = createDefaultState();
-        kneeDraft.exercises = deepClone(state.kneeTemplate);
-        upperDraft.exercises = deepClone(state.upperTemplate);
+        kneeDraft = createFreshKneeDraft();
+        upperDraft = createFreshUpperDraft();
+        hsDraft = createFreshHsDraft();
         saveState();
         sfxAlert();
         showToast('[SYSTEM] Werkseinstellungen wiederhergestellt.');
